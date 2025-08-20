@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  # Redis service for Celery message brokering
+  redis:
+    image: "redis:alpine"
+    restart: always
+
+  # Backend Flask Application
+  backend:
+    build: ./backend
+    ports:
+      - "5000:5000"
+    volumes:
+      # Mount the downloads folder to persist data outside the container
+      - ./downloads:/app/downloads
+      # Mount the database file to persist data
+      - ./app.db:/app/app.db
+    environment:
+      # These variables are passed to the backend container
+      - SECRET_KEY=this-is-a-super-secret-key-change-ABACAD1234
+      - JWT_SECRET_KEY=this-is-another-super-secret-key-change-ABACAD1234
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://redis:6379/0
+      - FLASK_APP=app.py
+      - FLASK_RUN_HOST=0.0.0.0
+    depends_on:
+      - redis
+    restart: always
+
+  # Celery Worker for background tasks (video clipping)
+  celery-worker:
+    build: ./backend
+    command: celery -A tasks.celery worker --loglevel=info
+    volumes:
+      - ./downloads:/app/downloads
+    environment:
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://redis:6379/0
+    depends_on:
+      - redis
+    restart: always
+
+  # Frontend served with Nginx
+  frontend:
+    build: ./frontend
+    ports:
+      - "8000:80"
+    restart: always

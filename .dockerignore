@@ -1,0 +1,23 @@
+# Python virtual environment
+venv/
+
+# Python cache files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Local database and downloads
+app.db
+downloads/
+
+# Local secrets file
+.env
+
+# Git directory
+.git/
+.gitignore
+
+# Docker files (no need to copy these into the image)
+Dockerfile
+docker-compose.yml
