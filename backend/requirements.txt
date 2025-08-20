@@ -1,0 +1,10 @@
+flask
+flask-jwt-extended
+python-dotenv
+werkzeug
+requests
+Authlib
+Flask-CORS
+yt-dlp
+celery
+redis
